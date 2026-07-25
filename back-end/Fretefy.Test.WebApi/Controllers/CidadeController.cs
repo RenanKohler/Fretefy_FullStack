@@ -1,5 +1,5 @@
-﻿using Fretefy.Test.Domain.Entities;
-using Fretefy.Test.Domain.Interfaces;
+using Fretefy.Test.Application.DTOs;
+using Fretefy.Test.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -10,33 +10,28 @@ namespace Fretefy.Test.WebApi.Controllers
     [ApiController]
     public class CidadeController : ControllerBase
     {
-        private readonly ICidadeService _cidadeService;
+        private readonly ICidadeAppService _cidadeAppService;
 
-        public CidadeController(ICidadeService cidadeService)
+        public CidadeController(ICidadeAppService cidadeAppService)
         {
-            _cidadeService = cidadeService;
+            _cidadeAppService = cidadeAppService;
         }
 
+        /// <summary>
+        /// Alimenta o seletor de cidades do front-end, com filtro opcional por UF ou por termo.
+        /// </summary>
         [HttpGet]
+        [ProducesResponseType(typeof(IEnumerable<CidadeDto>), 200)]
         public IActionResult List([FromQuery] string uf, [FromQuery] string terms)
         {
-            IEnumerable<Cidade> cidades;
-
-            if (!string.IsNullOrEmpty(terms))
-                cidades = _cidadeService.Query(terms);
-            else if (!string.IsNullOrEmpty(uf))
-                cidades = _cidadeService.ListByUf(uf);
-            else
-                cidades = _cidadeService.List();
-
-            return Ok(cidades);
+            return Ok(_cidadeAppService.Listar(uf, terms));
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(CidadeDto), 200)]
         public IActionResult Get(Guid id)
         {
-            var cidades = _cidadeService.Get(id);
-            return Ok(cidades);
+            return Ok(_cidadeAppService.Obter(id));
         }
     }
 }

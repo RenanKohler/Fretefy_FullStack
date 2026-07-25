@@ -9,9 +9,13 @@ namespace Fretefy.Test.Domain.Entities
         
         }
 
-        public Cidade(string nome, string uf)
+        public Cidade(string nome, string uf) : this(Guid.NewGuid(), nome, uf)
         {
-            Id = Guid.NewGuid();
+        }
+
+        public Cidade(Guid id, string nome, string uf)
+        {
+            Id = id;
             Nome = nome;
             UF = uf;
         }
