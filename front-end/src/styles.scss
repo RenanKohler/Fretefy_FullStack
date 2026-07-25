@@ -1,10 +1,106 @@
 /* You can add global styles to this file, and also import other style files */
 * {
     font-family: Nunito Sans,Segoe UI,Helvetica Neue,Arial,sans-serif;
+    box-sizing: border-box;
 }
 
 html, body {
     padding: 0;
     margin: 0;
     background-color: #dfe6e9;
+    color: #12324a;
+}
+
+/* Estilos compartilhados pelas telas do cadastro (página, botões e alertas). */
+.pagina {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    &__titulo {
+        margin: 0;
+        font-size: 24px;
+        color: #0f3f5f;
+    }
+
+    &__acoes {
+        display: flex;
+        gap: 12px;
+    }
+}
+
+.botao {
+    display: inline-block;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f3f5f;
+    background-color: #e8f1f7;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: #d5e6f1;
+    }
+
+    &:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    &--primario {
+        color: #fff;
+        background-color: #0f3f5f;
+
+        &:hover:not(:disabled) {
+            background-color: #16537c;
+        }
+    }
+
+    &--discreto {
+        background-color: transparent;
+        padding-left: 0;
+    }
+}
+
+.alerta {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #8a2a1c;
+    background-color: #fbe3e0;
+    border-radius: 4px;
+}
+
+.situacao {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #12633f;
+    background-color: #d8f3e4;
+    border-radius: 12px;
+
+    &--inativa {
+        color: #8a4b12;
+        background-color: #fbe6cf;
+    }
+}
+
+.vazio {
+    padding: 24px;
+    background-color: #fff;
+    border-radius: 6px;
+    color: #5f7280;
+    box-shadow: 0 1px 3px rgba(18, 50, 74, .12);
 }

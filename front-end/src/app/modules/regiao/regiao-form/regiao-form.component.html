@@ -1,0 +1,67 @@
+<section class="pagina">
+
+  <header class="pagina__cabecalho">
+    <h1 class="pagina__titulo">{{ edicao ? 'Edição de região' : 'Cadastro de região' }}</h1>
+
+    <span class="situacao" *ngIf="edicao" [class.situacao--inativa]="!regiao.ativa">
+      {{ regiao.ativa ? 'Ativa' : 'Inativa' }}
+    </span>
+  </header>
+
+  <p class="alerta" *ngIf="erro">{{ erro }}</p>
+
+  <p class="vazio" *ngIf="carregando">Carregando…</p>
+
+  <form class="cartao" [formGroup]="form" (ngSubmit)="salvar()" *ngIf="!carregando" novalidate>
+
+    <div class="campo">
+      <label class="campo__rotulo" for="nome">Nome da região *</label>
+      <input id="nome" class="campo__controle" type="text" formControlName="nome" maxlength="200">
+
+      <span class="campo__erro" *ngIf="nome.touched && nome.hasError('required')">
+        Informe o nome da região.
+      </span>
+      <span class="campo__erro" *ngIf="nome.touched && nome.hasError('maxlength')">
+        O nome deve ter no máximo 200 caracteres.
+      </span>
+    </div>
+
+    <h2 class="secao">Locais da região</h2>
+
+    <div class="locais" formArrayName="cidades">
+      <div class="locais__item" *ngFor="let controle of cidades.controls; let i = index">
+        <div class="locais__linha">
+          <app-cidade-seletor [formControlName]="i" [indisponiveis]="cidadesIndisponiveis(i)"></app-cidade-seletor>
+
+          <button type="button"
+                  class="locais__remover"
+                  title="Remover local"
+                  (click)="removerCidade(i)"
+                  [disabled]="cidades.length === 1 && !controle.value">×</button>
+        </div>
+
+        <span class="campo__erro" *ngIf="controle.touched && controle.invalid">
+          Selecione uma cidade ou remova este local.
+        </span>
+      </div>
+    </div>
+
+    <span class="campo__erro" *ngIf="cidades.touched && cidades.hasError('aoMenosUmaCidade')">
+      Informe ao menos uma cidade para a região.
+    </span>
+    <span class="campo__erro" *ngIf="cidades.hasError('cidadesDuplicadas')">
+      A mesma cidade não pode ser informada mais de uma vez.
+    </span>
+
+    <button type="button" class="botao botao--discreto" (click)="adicionarCidade()">+ Adicionar local</button>
+
+    <footer class="cartao__rodape">
+      <a class="botao" [routerLink]="['/regiao']">Cancelar</a>
+      <button type="submit" class="botao botao--primario" [disabled]="salvando">
+        {{ salvando ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </footer>
+
+  </form>
+
+</section>

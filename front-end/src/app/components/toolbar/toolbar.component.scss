@@ -1,27 +1,39 @@
-:host {
-    > ul {
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 0 24px;
+    background-color: #0f3f5f;
+
+    &__marca {
+        font-size: 18px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: .5px;
+    }
+
+    &__menu {
+        display: flex;
         list-style: none;
-        display: inline-block;
         padding: 0;
         margin: 0;
-        background-color: #636e72;
-        width: 100%;
 
-        > li {
-            > a {
-                display: inline-block;
-                appearance: none;
-                border: none;
-                background-color: #636e72;                
-                padding: 12px;
-                text-decoration: none;
-                font-weight: 600;
+        > li > a {
+            display: inline-block;
+            padding: 16px 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: rgba(255, 255, 255, .78);
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+
+            &:hover {
                 color: #fff;
-                border-bottom: 3px solid #636e72;
+            }
 
-                &.active {
-                    border-bottom: 3px solid #2d3436;
-                }
+            &.ativo {
+                color: #fff;
+                border-bottom-color: #61b0e0;
             }
         }
     }

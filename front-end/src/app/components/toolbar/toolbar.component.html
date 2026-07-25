@@ -1,6 +1,8 @@
-<ul>
-  <li>
-    <a [routerLink]="['/home']" routerLinkActive="active">Home</a>
-    <a [routerLink]="['/regiao']" routerLinkActive="active">Região</a>
-  </li>
-</ul>
+<nav class="toolbar">
+  <span class="toolbar__marca">Fretefy</span>
+
+  <ul class="toolbar__menu">
+    <li><a [routerLink]="['/home']" routerLinkActive="ativo">Home</a></li>
+    <li><a [routerLink]="['/regiao']" routerLinkActive="ativo">Regiões</a></li>
+  </ul>
+</nav>
