@@ -1,0 +1,101 @@
+.filtro {
+  margin-bottom: 16px;
+
+  &__campo {
+    width: 100%;
+    max-width: 360px;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #cbd6de;
+    border-radius: 4px;
+
+    &:focus {
+      outline: none;
+      border-color: #0f3f5f;
+      box-shadow: 0 0 0 2px rgba(15, 63, 95, .12);
+    }
+  }
+}
+
+.tabela {
+  width: 100%;
+  background-color: #fff;
+  border-collapse: collapse;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(18, 50, 74, .12);
+
+  th,
+  td {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 14px;
+    border-bottom: 1px solid #eef2f5;
+  }
+
+  th {
+    background-color: #e8f1f7;
+    color: #12324a;
+    font-weight: 700;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  &__cidades {
+    color: #5f7280;
+  }
+
+  &__coluna--estreita {
+    width: 120px;
+  }
+
+  &__coluna--acoes {
+    width: 180px;
+    white-space: nowrap;
+  }
+}
+
+.situacao {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #12633f;
+  background-color: #d8f3e4;
+  border-radius: 12px;
+
+  &--inativa {
+    color: #8a4b12;
+    background-color: #fbe6cf;
+  }
+}
+
+.acao {
+  margin-right: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f3f5f;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &--botao {
+    padding: 0;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+}
+
+.vazio {
+  padding: 24px;
+  background-color: #fff;
+  border-radius: 6px;
+  color: #5f7280;
+  box-shadow: 0 1px 3px rgba(18, 50, 74, .12);
+}

@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.seletor {
+  display: block;
+
+  &__rotulo {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5f7280;
+  }
+
+  &__campo {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #12324a;
+    background-color: #fff;
+    border: 1px solid #cbd6de;
+    border-radius: 4px;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%235f7280' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+
+    &:focus {
+      outline: none;
+      border-color: #0f3f5f;
+      box-shadow: 0 0 0 2px rgba(15, 63, 95, .12);
+    }
+
+    &:disabled {
+      background-color: #eef2f5;
+      color: #90a4b1;
+    }
+  }
+}

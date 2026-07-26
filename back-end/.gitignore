@@ -16,3 +16,10 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+# Banco SQLite gerado pelas migrations na inicializacao
+*.db
+*.db-shm
+*.db-wal
+
+# Arquivos de usuario do Visual Studio
+*.csproj.user

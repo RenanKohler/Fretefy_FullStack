@@ -1,0 +1,61 @@
+<section class="pagina">
+
+  <header class="pagina__cabecalho">
+    <h1 class="pagina__titulo">Regiões</h1>
+
+    <div class="pagina__acoes">
+      <a class="botao botao--primario" [routerLink]="['/regiao/novo']">+ Cadastrar</a>
+      <button type="button" class="botao" (click)="exportar()" [disabled]="exportando">
+        {{ exportando ? 'Exportando…' : 'Exportar Excel' }}
+      </button>
+    </div>
+  </header>
+
+  <div class="filtro">
+    <input type="search"
+           class="filtro__campo"
+           [formControl]="termo"
+           placeholder="Buscar por nome da região ou cidade">
+  </div>
+
+  <p class="alerta" *ngIf="erro">{{ erro }}</p>
+
+  <ng-container *ngIf="regioes$ | async as regioes; else carregando">
+    <table class="tabela" *ngIf="regioes.length; else semRegistros">
+      <thead>
+        <tr>
+          <th>Nome da região</th>
+          <th>Cidades</th>
+          <th class="tabela__coluna--estreita">Situação</th>
+          <th class="tabela__coluna--acoes">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let regiao of regioes; trackBy: identificar">
+          <td>{{ regiao.nome }}</td>
+          <td class="tabela__cidades">{{ descreverCidades(regiao) }}</td>
+          <td>
+            <span class="situacao" [class.situacao--inativa]="!regiao.ativa">
+              {{ regiao.ativa ? 'Ativa' : 'Inativa' }}
+            </span>
+          </td>
+          <td class="tabela__coluna--acoes">
+            <a class="acao" [routerLink]="['/regiao', regiao.id]">Editar</a>
+            <button type="button" class="acao acao--botao" (click)="alterarSituacao(regiao)">
+              {{ regiao.ativa ? 'Desativar' : 'Ativar' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #semRegistros>
+      <p class="vazio">Nenhuma região encontrada.</p>
+    </ng-template>
+  </ng-container>
+
+  <ng-template #carregando>
+    <p class="vazio">Carregando regiões…</p>
+  </ng-template>
+
+</section>

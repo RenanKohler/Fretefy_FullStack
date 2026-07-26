@@ -1,150 +1,272 @@
-# Fretefy | FullStack
+# Fretefy | FullStack — Cadastro de Regiões
 
-Bem vindo,
+Implementação do desafio técnico: um CRUD de regiões composto por uma **API REST em ASP.NET Core 3.1**
+(estruturada em DDD, com Entity Framework Core Code First + SQLite) e um **front-end em Angular 10**
+com Reactive Forms, FormArray, RxJS e Angular Routes.
 
-Se você chegou até aqui é porque queremos conhecer um pouco mais sobre as suas habilidades no desenvolvimento back-end, para isso preparamos um projeto onde você terá que desenvolver um CRUD básico.
+> O enunciado original do desafio está preservado em [`DESAFIO.md`](DESAFIO.md).
 
-Caso você tenha alguma dúvida, pode esclarece-las por email, responderei o mais breve possível: christian.saddock@fretefy.com.br
+---
 
-Esperamos que você faça tudo o que o projeto especifica, mas se você não conhecer alguma tecnologia mesmo que seja o front ou back inteiro, ainda faça aquilo que você domina.
+## Sumário
 
-Boa sorte!
+- [Como executar](#como-executar)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Back-end](#back-end)
+- [Front-end](#front-end)
+- [Regras de negócio](#regras-de-negócio)
+- [Endpoints da API](#endpoints-da-api)
+- [Testes](#testes)
+- [Diferenciais implementados](#diferenciais-implementados)
+- [Decisões técnicas](#decisões-técnicas)
 
-# Como começar?
+---
 
-1. Faça o fork do projeto `https://github.com/christiansaddock/Fretefy_FullStack`
-2. Faça sua implementação
-3. Suba seu código no fork criado
-4. Nos avise sobre a finalização da implementação, preferencialmente por email: christian.saddock@fretefy.com.br 🚀
+## Como executar
 
-# Atividade
+Pré-requisitos:
 
-Implementar um cadastro básico de regiões, basicamente um formulário composto por um nome e as cidade/uf que compoem aquela região.
-Implementar uma forma de exportar a listagem do cadastro de regiões, preferencialmente em excel.
+| Ferramenta | Versão |
+| --- | --- |
+| .NET Core SDK | 3.1 ou superior (o projeto tem como alvo o `netcoreapp3.1`) |
+| Node.js | **12 ou 14** — o Angular CLI 10 não roda em versões recentes do Node |
 
-### Campos Requeridos
-- Nome
-- Cidades
-    - Cidade
-    - UF
+### 1. Back-end
 
-### Requisitos
-- O campo nome é obrigatório
-- Não deve permitir cadastrar duas regiões com o mesmo nome
-- É obrigatório informar ao menos uma cidade na região
-- Não pode ser informada a mesma cidade duas ou mais vezes
-- Uma região pode ser desativada/ativada
-- O campo de cidade/uf deve ser um seletor (combobox)
-- Poder exportar os dados 
+```bash
+cd back-end
+dotnet restore
+dotnet run --project Fretefy.Test.WebApi
+```
 
-# 1. Atividades Front-End
+A API sobe em **http://localhost:5000**.
 
-O front-end deve ser desenvolvido em Angular, seguindo os conceitos do framework, na pasta front-end tem uma estrutura básica já com o módulo `regiao` pronto para você começar.
+O banco SQLite (`Fretefy.Test.WebApi/Data/Test.db`) é **criado e migrado automaticamente na
+inicialização** — não é preciso rodar `dotnet ef database update` nem criar a pasta manualmente.
+A carga inicial das 27 capitais vem das migrations.
 
-Cada operação irá listar nos requisitos técnicos alguns recursos que devem ser utilizados.
+Com a API no ar, a documentação Swagger fica em **http://localhost:5000/swagger**.
 
-O fluxo das telas é livre, mas deve obrigatóriamente utilizar Angular Routes.
+### 2. Front-end
 
-Você pode fazer um mock das operações caso não implemente o back, mas se implementar o backend, deve fazer a comunicação completa.
+Em outro terminal:
 
-Não a necessidade que a interface siga um design específico, o importante é ter navegação e ser um formulário, utilizando os componentes nativos do HTML está valendo.
+```bash
+cd front-end
+npm install
+npm start
+```
 
-No front deve conter as seguintes operações:
+A aplicação sobe em **http://localhost:4200** e já aponta para a API em `http://localhost:5000/api`
+(configurado em `src/environments/environment.ts`).
 
-1. Listagem de Regiões
-2. Cadastro de Regiões
-3. Edição de Regiões
-4. Componente de Seletor de Cidade
+> O CORS do back-end libera a origem `http://localhost:4200`. Se você servir o front em outra porta,
+> ajuste `Cors:Origins` no `appsettings.json`.
 
-## 1.1 Listagem de Regiões
+---
 
-Na listagem de regiões devem ser listadas todas as regiões cadastradas e conter ações específicas
+## Estrutura do projeto
 
+```
+back-end/
+├── Fretefy.Test.Domain/        # Entidades, regras de negócio, interfaces e domain services
+├── Fretefy.Test.Application/   # AppServices (casos de uso), DTOs e mapeamentos
+├── Fretefy.Test.Infra/         # EF Core (DbContext, mappings, migrations), repositórios, exportação
+├── Fretefy.Test.WebApi/        # Controllers, injeção de dependência, middleware, Swagger
+└── Fretefy.Test.Domain.Tests/  # Testes unitários do domínio (xUnit + Moq)
 
-![Cadastro de Regiões](assets/referencia_listagem.png)
-> Imagem de referência para a listagem
+front-end/src/app/
+├── components/
+│   ├── cidade-seletor/         # Componente seletor de Cidade/UF (ControlValueAccessor)
+│   └── toolbar/
+├── modules/
+│   ├── home/
+│   └── regiao/
+│       ├── regiao-lista/       # Listagem
+│       ├── regiao-form/        # Cadastro e edição (mesmo componente)
+│       ├── validators/         # Validators do FormArray de cidades
+│       └── regiao.routing.ts
+└── shared/
+    ├── models/                 # Contratos da API
+    ├── services/               # RegiaoService e CidadeService (HttpClient)
+    └── utils/
+```
 
-### **Requisitos**
+---
 
-- As regiões devem ser listadas em forma de tabela (table)
-- Cada região deve conter uma coluna que identifique se ela está ativa ou inativa
-- Cada região deve conter uma ação para ativar ou desativar a região, devendo apresentar apenas a ação que modifique o estado atual. Se ela estiver ativa, deve haver uma ação desativar e vice-versa.
-- Cada região deve conter uma ação para editar a região
-- Na listagem deve haver em algum local uma ação que permita cadastrar uma nova região
+## Back-end
 
-### **Requisitos Técnicos**
+O fluxo de uma requisição segue as camadas do DDD:
 
-- Preferencialmente deve utilizar `rxjs` com o pipe `async` na listagem de regiões
-- As ações deverão preferencialmente ser realizadas via `routerLink`
-- As chamadas para API devem obrigatóriamente passar por um service
+```
+Controller → AppService → Domain Service → Repository → EF Core → SQLite
+              (DTOs)       (regras)         (persistência)
+```
 
-## 1.2 Cadastro de Regiões
+- **Domain** — `Regiao` é a raiz do agregado e concentra as invariantes: o nome não pode ser vazio,
+  a região precisa de ao menos uma cidade e não aceita cidades repetidas. Como as regras estão na
+  entidade, ela nunca existe em estado inválido, independentemente de quem a criou.
+  `RegiaoCidade` materializa o relacionamento `1..N` exigido pelas tabelas `Regiao` e `RegiaoCidade`.
+- **Application** — `RegiaoAppService` orquestra os casos de uso, converte entidades em DTOs e isola
+  o controller do domínio. É o `AppService` citado como diferencial no enunciado.
+- **Infra** — repositórios sobre o `DbContext`, mapeamentos `IEntityTypeConfiguration`, migrations e
+  o exportador de planilhas.
+- **WebApi** — controllers finos, CORS, Swagger e um middleware que traduz as exceções de domínio em
+  respostas HTTP padronizadas (`400` para regra de negócio, `404` para registro inexistente), sempre
+  no formato `{ "mensagem": "..." }`.
 
-No cadastro você deve permitir que o usuário realize o cadastro de uma região, contendo os campos requeridos.
+Todos os services e repositórios são registrados por interface no contêiner de DI com lifetime
+`Scoped`, acompanhando o ciclo de vida do `DbContext`.
 
+### Persistência
 
-![Cadastro de Regiões](assets/referencia_cadastro.png)
-> Imagem de referência para o cadastro
+Modelo Code First, com duas tabelas novas:
 
-### **Requisitos**
-- O campo nome é obrigatório
-- Não permitir cadastrar duas regiões com o mesmo nome
-- É obrigatório informar ao menos uma cidade na região
-- Não pode ser informada a mesma cidade duas ou mais vezes
-- O campo de cidade/uf deve ser um seletor (combobox)
-- Conter uma ação para salvar
-- Conter uma ação para cancelar
+| Tabela | Colunas |
+| --- | --- |
+| `Regiao` | `Id`, `Nome` (único, `COLLATE NOCASE`), `Ativa`, `DataCriacao`, `DataAlteracao` |
+| `RegiaoCidade` | `Id`, `RegiaoId` (FK cascade), `CidadeId` (FK restrict) |
 
-### **Requisitos Técnicos**
+As regras de unicidade também são garantidas no banco: índice único em `Regiao.Nome` (case
+insensitive) e índice único composto em `RegiaoCidade (RegiaoId, CidadeId)`.
 
-- Preferencialmente faça o formulário utilizando ReactiveForms, esperamos ver `FormGroup` para o formulário geral, `FormControl` para os campos e um `FormArray` para as cidades.
-- As validações devem, preferencialmente ser feitas com os `Validators` do Angular.
-- As ações deverão passar por um service, assim como na listagem.
+---
 
-## 1.3 Edição de Região
+## Front-end
 
-Na edição você deve permitir que o usuário edite um cadastro, para isso você preferencialmente deve utilizar o mesmo componente de cadastro variando apenas a rota.
+- **Rotas** (Angular Routes): `/regiao` (listagem), `/regiao/novo` (cadastro) e `/regiao/:id`
+  (edição). O módulo de região é carregado sob demanda (`loadChildren`).
+- **Listagem**: tabela com nome, cidades, situação e ações. O `Observable` de regiões é consumido com
+  o **pipe `async`** (sem `subscribe` manual) e combina o campo de busca — com `debounceTime` e
+  `distinctUntilChanged` — a um `BehaviorSubject` que dispara o recarregamento após ativar/desativar.
+  Cada linha exibe **apenas a ação que muda o estado atual** (`Ativar` **ou** `Desativar`), e as
+  navegações de cadastro e edição são feitas por `routerLink`.
+- **Cadastro e edição usam o mesmo componente**, variando apenas a rota: `FormGroup` para o
+  formulário, `FormControl` para o nome e um **`FormArray`** para as cidades, com
+  `Validators.required`/`maxLength` e dois validators próprios no array (`aoMenosUmaCidade` e
+  `semCidadesDuplicadas`).
+- **Seletor de cidade** (`app-cidade-seletor`): componente autônomo que busca a própria lista pelo
+  `CidadeService` e implementa `ControlValueAccessor`, então funciona com `formControlName`,
+  `formControl` ou `ngModel`. Ele também recebe os ids já usados nas outras linhas e desabilita essas
+  opções, evitando a duplicidade já na interface.
+- **Services**: toda comunicação com a API passa por `RegiaoService` e `CidadeService`. Nenhum
+  componente usa `HttpClient` diretamente.
 
-## 1.4 Componente Seletor de Cidade
+---
 
-Implementar um componente Angular que represente o seletor de cidade
+## Regras de negócio
 
-### **Requisitos**
+| Regra | Onde é aplicada |
+| --- | --- |
+| Nome da região obrigatório | Entidade `Regiao` · `Validators.required` no formulário |
+| Não permitir nomes duplicados | `RegiaoService` (case insensitive) · índice único no banco |
+| Ao menos uma cidade por região | Entidade `Regiao` · validator `aoMenosUmaCidade` |
+| Não repetir cidade na região | Entidade `Regiao` · validator `semCidadesDuplicadas` · índice único |
+| Ativar/desativar região | `PATCH /api/regiao/{id}/situacao` · ação na listagem |
+| Cidade/UF por combobox | Componente `app-cidade-seletor` |
+| Exportar a listagem | `GET /api/regiao/exportar` (XLSX) · botão "Exportar Excel" |
 
-- Listar todas as cidades no formato de `select`
-- Refletir a cidade selecionada 
+As validações são feitas nas duas pontas: o front evita idas desnecessárias à API e dá retorno
+imediato ao usuário, e o back-end continua sendo a fonte da verdade.
 
-### **Requisitos Técnicos**
+---
 
-- O componente deverá ser autonomo devendo saber listar e refletir a cidade selecionada
-- As ações deverão passar por um service
-- Preferencialmente trabalhar com FormControl
+## Endpoints da API
 
-# 2. Atividades Back-End
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/regiao?terms=&ativa=` | Lista as regiões, com filtro por termo (nome da região ou cidade) e por situação |
+| `GET` | `/api/regiao/{id}` | Obtém uma região |
+| `POST` | `/api/regiao` | Cadastra uma região |
+| `PUT` | `/api/regiao/{id}` | Edita uma região |
+| `PATCH` | `/api/regiao/{id}/situacao` | Ativa ou desativa a região |
+| `DELETE` | `/api/regiao/{id}` | Exclui uma região |
+| `GET` | `/api/regiao/exportar?terms=&ativa=` | Exporta a listagem em Excel (`.xlsx`) |
+| `GET` | `/api/cidade?uf=&terms=` | Lista as cidades do seletor |
+| `GET` | `/api/cidade/{id}` | Obtém uma cidade |
 
-O back-end deve ser desenvolvido em ASP.Net Core 3.1 com uma WebApi REST e uma estruturação do projeto no formato do DDD. A persistência dos dados deve ser atraves do Entity Framework Core, no modelo Code First e utilizando Migrations.
+Exemplo de cadastro:
 
-Na pasta back-end já tem uma estrutura básica do projeto para começar, ele já está prepado para seguir os conceito de DDD, incluindo um exemplo.
+```http
+POST /api/regiao
+Content-Type: application/json
 
-Como utilizamos Entity para este projeto vamos utitilizar o SQLite para facilitar.
+{
+  "nome": "Sudeste",
+  "cidadeIds": [
+    "c215fc2e-bcda-4404-8efb-4b23c4433c5b",
+    "6756d8f6-3f78-4886-91dd-e4753f9e72bc"
+  ]
+}
+```
 
-## Requisitos
-- Implementar uma entidade região que contenha o nome e as cidades que compoem a região.
-- A entidade Região deverão ser persistida em duas tabelas Regiao e RegiaoCidade em uma relação `1..N`.
-- Implementar um RegiaoController que contenhas as operações de acordo com o verbo HTTP correspondente (`GET, POST, PUT`) que deverão chamar as respectivas ações do RegiaoService.
-- Implementar um RegiaoService que contenha as operações do CRUD (`List, Create, Update`) que deverão chamar as respectivas ações do RegiaoRepository
-- Implementar um Repository que contenham as operações de do CRUD (`List, Create, Update`) que deverão chamar as respectivas ações no Entity Framework
-- Service e Repository deverão ser instanciados via Dependecy Injection no lifetime apropriado 
-- Service e Repository deverão ter cada uma sua respectiva interface para uso e registro no Dependency Injection
-- Poder exportar os dados através de um endpoint específico
+Erro de regra de negócio:
 
-## Observações
-1. Caso não esteja habituado com o formato DDD procure referencia nos exemplos ou faça da forma que você julgar melhor (Priorizamos o formato DDD na avaliação).
-2. Fique a vontade para incluir mais operações que julgar necessário, mesmo que elas não estejam nos requisitos.
-3. Para simplificar abstraimos o AppService do DDD, caso queira implementar, será um diferencial.
-4. Quer fazer algo a mais? Seria um diferencial implementar por exemplo uma busca dos dados de Latitude e Longitude da cidade cadastrada pelas APIs do google ou do mapbox, buscando a chave para esse consumo do appsettings #FicaDica 😉
+```json
+{ "mensagem": "Já existe uma região cadastrada com o nome Sudeste." }
+```
 
-## Dicas
-1. O CORS necessita ser configurado no back para que se comunique corretamente com o front 😉
-2. Acha que pode melhorar alguma coisa que está implementada, vá em frente 😎
-3. Tem algum conhecimento extra que gostaria de demonstrar, a hora é agora 🏆
+A exportação gera um arquivo com duas abas: **Regiões** (uma linha por região, com as cidades
+concatenadas) e **Regiões x Cidades** (uma linha por cidade, mais conveniente para filtros e tabelas
+dinâmicas). Os filtros aplicados na listagem valem para a exportação.
+
+---
+
+## Testes
+
+```bash
+cd back-end
+dotnet test
+```
+
+19 testes unitários (xUnit + Moq) cobrindo as invariantes da entidade `Regiao` e o `RegiaoService`:
+nome obrigatório e com tamanho limitado, nome duplicado, região sem cidades, cidade repetida, cidade
+inexistente, preservação dos vínculos existentes na edição e ativação/desativação.
+
+O front-end mantém os testes do Angular CLI (`npm test`).
+
+---
+
+## Diferenciais implementados
+
+- **Camada de aplicação (`AppService`)** separada do domain service, conforme sugerido no enunciado.
+- **Testes unitários** do domínio.
+- **Swagger/OpenAPI** em `/swagger` para explorar a API.
+- **Middleware de tratamento de exceções**, com contrato de erro único e status HTTP adequado.
+- **Exportação com duas abas** e filtros aplicáveis.
+- **Endpoints extras**: `DELETE`, `PATCH` de situação e filtros por termo/situação na listagem.
+- **Unicidade garantida também no banco**, além da validação em código.
+- **Busca com `debounceTime`/`distinctUntilChanged`** e cache da lista de cidades com `shareReplay`,
+  para não repetir a mesma requisição a cada seletor da tela.
+
+### Correções na base recebida
+
+- O seed de cidades usava `Guid.NewGuid()` dentro do `OnModelCreating`, o que gerava ids diferentes a
+  cada execução e faria qualquer migration nova recriar as 27 cidades. Os ids passaram a ser fixos,
+  reaproveitando exatamente os valores já gravados pela migration inicial.
+- A UF de Fortaleza estava cadastrada como `" CE"` (com espaço à esquerda); há um `UpdateData` na nova
+  migration corrigindo o registro.
+- A connection string estava fixa no código e com separador de caminho do Windows (`Data\Test.db`),
+  o que quebrava em Linux e macOS. Passou para o `appsettings.json`.
+- A inicialização usava `EnsureCreated()`, que ignora as migrations. Passou a usar `Migrate()`.
+- O arquivo `Test.db` era versionado; agora é gerado pelas migrations e está no `.gitignore`.
+- `AddScoped<DbContext, TestDbContext>()` criava uma **segunda** instância de contexto por
+  requisição, diferente da registrada por `AddDbContext`. O registro agora resolve a mesma instância.
+- O `app.component.spec.ts` verificava um markup que não existe no template inicial do projeto.
+
+---
+
+## Decisões técnicas
+
+- **Cidades trafegam por id** (`cidadeIds`), e não por nome/UF: a lista de cidades é um cadastro
+  fechado servido pela própria API, então o id é a referência natural e evita ambiguidade.
+- **`PATCH` para ativar/desativar** em vez de `PUT`: a mudança de situação não exige reenviar o
+  cadastro inteiro e não deveria disparar as validações de nome e cidades.
+- **`DefinirCidades` sincroniza os vínculos** em vez de apagar e recriar tudo: só há `INSERT`/`DELETE`
+  para o que realmente mudou, preservando os registros de `RegiaoCidade` que continuam válidos.
+- **`RegiaoCidade` não gera o próprio `Id` no construtor**: como o vínculo novo é descoberto pelo
+  change tracker a partir da coleção de uma região já rastreada, um `Id` preenchido faria o EF Core
+  interpretá-lo como registro existente e emitir `UPDATE` em vez de `INSERT`.
+- **Larguras de coluna fixas na planilha** em vez de `AdjustToContents`: o cálculo automático do
+  ClosedXML depende de `System.Drawing`/`libgdiplus`, que não está disponível em Linux e macOS.
+- **Datas gravadas em UTC** e convertidas para o fuso local apenas na exportação.

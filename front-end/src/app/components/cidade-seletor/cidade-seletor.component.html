@@ -1,0 +1,14 @@
+<label class="seletor">
+  <span class="seletor__rotulo">{{ rotulo }}</span>
+
+  <select class="seletor__campo"
+          [formControl]="controle"
+          (blur)="marcarComoTocado()">
+    <option [ngValue]="null">Selecione uma cidade</option>
+    <option *ngFor="let cidade of cidades$ | async"
+            [ngValue]="cidade.id"
+            [disabled]="estaIndisponivel(cidade)">
+      {{ cidade.descricao }}
+    </option>
+  </select>
+</label>
