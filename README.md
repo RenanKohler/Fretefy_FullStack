@@ -1,4 +1,4 @@
-# Fretefy | FullStack — Cadastro de Regiões
+# Fretefy | FullStack Cadastro de Regiões
 
 Implementação do desafio técnico: um CRUD de regiões composto por uma **API REST em ASP.NET Core 3.1**
 (estruturada em DDD, com Entity Framework Core Code First + SQLite) e um **front-end em Angular 10**
@@ -26,10 +26,10 @@ com Reactive Forms, FormArray, RxJS e Angular Routes.
 
 Pré-requisitos:
 
-| Ferramenta | Versão |
-| --- | --- |
-| .NET Core SDK | 3.1 ou superior (o projeto tem como alvo o `netcoreapp3.1`) |
-| Node.js | **12 ou 14** — o Angular CLI 10 não roda em versões recentes do Node |
+| Ferramenta    | Versão                                                               |
+| ------------- | -------------------------------------------------------------------- |
+| .NET Core SDK | 3.1 ou superior (o projeto tem como alvo o `netcoreapp3.1`)          |
+| Node.js       | **12 ou 14** (O Angular CLI 10 não roda em versões recentes do Node) |
 
 ### 1. Back-end
 
@@ -42,8 +42,8 @@ dotnet run --project Fretefy.Test.WebApi
 A API sobe em **http://localhost:5000**.
 
 O banco SQLite (`Fretefy.Test.WebApi/Data/Test.db`) é **criado e migrado automaticamente na
-inicialização** — não é preciso rodar `dotnet ef database update` nem criar a pasta manualmente.
-A carga inicial das 27 capitais vem das migrations.
+inicialização**, não é preciso rodar `dotnet ef database update` nem criar a pasta manualmente.
+O cadastro inicial das 27 capitais vem das migrations.
 
 Com a API no ar, a documentação Swagger fica em **http://localhost:5000/swagger**.
 
@@ -103,15 +103,15 @@ Controller → AppService → Domain Service → Repository → EF Core → SQLi
               (DTOs)       (regras)         (persistência)
 ```
 
-- **Domain** — `Regiao` é a raiz do agregado e concentra as invariantes: o nome não pode ser vazio,
+- **Domain** : `Regiao` é a raiz do agregado e concentra as invariantes: o nome não pode ser vazio,
   a região precisa de ao menos uma cidade e não aceita cidades repetidas. Como as regras estão na
   entidade, ela nunca existe em estado inválido, independentemente de quem a criou.
   `RegiaoCidade` materializa o relacionamento `1..N` exigido pelas tabelas `Regiao` e `RegiaoCidade`.
-- **Application** — `RegiaoAppService` orquestra os casos de uso, converte entidades em DTOs e isola
+- **Application** : `RegiaoAppService` orquestra os casos de uso, converte entidades em DTOs e isola
   o controller do domínio. É o `AppService` citado como diferencial no enunciado.
-- **Infra** — repositórios sobre o `DbContext`, mapeamentos `IEntityTypeConfiguration`, migrations e
+- **Infra** : repositórios sobre o `DbContext`, mapeamentos `IEntityTypeConfiguration`, migrations e
   o exportador de planilhas.
-- **WebApi** — controllers finos, CORS, Swagger e um middleware que traduz as exceções de domínio em
+- **WebApi** : controllers finos, CORS, Swagger e um middleware que traduz as exceções de domínio em
   respostas HTTP padronizadas (`400` para regra de negócio, `404` para registro inexistente), sempre
   no formato `{ "mensagem": "..." }`.
 
@@ -122,12 +122,12 @@ Todos os services e repositórios são registrados por interface no contêiner d
 
 Modelo Code First, com duas tabelas novas:
 
-| Tabela | Colunas |
-| --- | --- |
-| `Regiao` | `Id`, `Nome` (único, `COLLATE NOCASE`), `Ativa`, `DataCriacao`, `DataAlteracao` |
-| `RegiaoCidade` | `Id`, `RegiaoId` (FK cascade), `CidadeId` (FK restrict) |
+| Tabela         | Colunas                                                                         |
+| -------------- | ------------------------------------------------------------------------------- |
+| `Regiao`       | `Id`, `Nome` (único, `COLLATE NOCASE`), `Ativa`, `DataCriacao`, `DataAlteracao` |
+| `RegiaoCidade` | `Id`, `RegiaoId` (FK cascade), `CidadeId` (FK restrict)                         |
 
-As regras de unicidade também são garantidas no banco: índice único em `Regiao.Nome` (case
+A validação de registros repetidos também é garantida no banco: índice único em `Regiao.Nome` (case
 insensitive) e índice único composto em `RegiaoCidade (RegiaoId, CidadeId)`.
 
 ---
@@ -137,8 +137,8 @@ insensitive) e índice único composto em `RegiaoCidade (RegiaoId, CidadeId)`.
 - **Rotas** (Angular Routes): `/regiao` (listagem), `/regiao/novo` (cadastro) e `/regiao/:id`
   (edição). O módulo de região é carregado sob demanda (`loadChildren`).
 - **Listagem**: tabela com nome, cidades, situação e ações. O `Observable` de regiões é consumido com
-  o **pipe `async`** (sem `subscribe` manual) e combina o campo de busca — com `debounceTime` e
-  `distinctUntilChanged` — a um `BehaviorSubject` que dispara o recarregamento após ativar/desativar.
+  o **pipe `async`** (sem `subscribe` manual) e combina o campo de busca, com `debounceTime` e
+  `distinctUntilChanged`, a um `BehaviorSubject` que dispara o recarregamento após ativar/desativar.
   Cada linha exibe **apenas a ação que muda o estado atual** (`Ativar` **ou** `Desativar`), e as
   navegações de cadastro e edição são feitas por `routerLink`.
 - **Cadastro e edição usam o mesmo componente**, variando apenas a rota: `FormGroup` para o
@@ -156,15 +156,15 @@ insensitive) e índice único composto em `RegiaoCidade (RegiaoId, CidadeId)`.
 
 ## Regras de negócio
 
-| Regra | Onde é aplicada |
-| --- | --- |
-| Nome da região obrigatório | Entidade `Regiao` · `Validators.required` no formulário |
-| Não permitir nomes duplicados | `RegiaoService` (case insensitive) · índice único no banco |
-| Ao menos uma cidade por região | Entidade `Regiao` · validator `aoMenosUmaCidade` |
-| Não repetir cidade na região | Entidade `Regiao` · validator `semCidadesDuplicadas` · índice único |
-| Ativar/desativar região | `PATCH /api/regiao/{id}/situacao` · ação na listagem |
-| Cidade/UF por combobox | Componente `app-cidade-seletor` |
-| Exportar a listagem | `GET /api/regiao/exportar` (XLSX) · botão "Exportar Excel" |
+| Regra                          | Onde é aplicada                                                     |
+| ------------------------------ | ------------------------------------------------------------------- |
+| Nome da região obrigatório     | Entidade `Regiao` · `Validators.required` no formulário             |
+| Não permitir nomes duplicados  | `RegiaoService` (case insensitive) · índice único no banco          |
+| Ao menos uma cidade por região | Entidade `Regiao` · validator `aoMenosUmaCidade`                    |
+| Não repetir cidade na região   | Entidade `Regiao` · validator `semCidadesDuplicadas` · índice único |
+| Ativar/desativar região        | `PATCH /api/regiao/{id}/situacao` · ação na listagem                |
+| Cidade/UF por combobox         | Componente `app-cidade-seletor`                                     |
+| Exportar a listagem            | `GET /api/regiao/exportar` (XLSX) · botão "Exportar Excel"          |
 
 As validações são feitas nas duas pontas: o front evita idas desnecessárias à API e dá retorno
 imediato ao usuário, e o back-end continua sendo a fonte da verdade.
@@ -173,17 +173,17 @@ imediato ao usuário, e o back-end continua sendo a fonte da verdade.
 
 ## Endpoints da API
 
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| `GET` | `/api/regiao?terms=&ativa=` | Lista as regiões, com filtro por termo (nome da região ou cidade) e por situação |
-| `GET` | `/api/regiao/{id}` | Obtém uma região |
-| `POST` | `/api/regiao` | Cadastra uma região |
-| `PUT` | `/api/regiao/{id}` | Edita uma região |
-| `PATCH` | `/api/regiao/{id}/situacao` | Ativa ou desativa a região |
-| `DELETE` | `/api/regiao/{id}` | Exclui uma região |
-| `GET` | `/api/regiao/exportar?terms=&ativa=` | Exporta a listagem em Excel (`.xlsx`) |
-| `GET` | `/api/cidade?uf=&terms=` | Lista as cidades do seletor |
-| `GET` | `/api/cidade/{id}` | Obtém uma cidade |
+| Método   | Rota                                 | Descrição                                                                        |
+| -------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| `GET`    | `/api/regiao?terms=&ativa=`          | Lista as regiões, com filtro por termo (nome da região ou cidade) e por situação |
+| `GET`    | `/api/regiao/{id}`                   | Obtém uma região                                                                 |
+| `POST`   | `/api/regiao`                        | Cadastra uma região                                                              |
+| `PUT`    | `/api/regiao/{id}`                   | Edita uma região                                                                 |
+| `PATCH`  | `/api/regiao/{id}/situacao`          | Ativa ou desativa a região                                                       |
+| `DELETE` | `/api/regiao/{id}`                   | Exclui uma região                                                                |
+| `GET`    | `/api/regiao/exportar?terms=&ativa=` | Exporta a listagem em Excel (`.xlsx`)                                            |
+| `GET`    | `/api/cidade?uf=&terms=`             | Lista as cidades do seletor                                                      |
+| `GET`    | `/api/cidade/{id}`                   | Obtém uma cidade                                                                 |
 
 Exemplo de cadastro:
 
